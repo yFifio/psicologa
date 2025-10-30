@@ -748,14 +748,54 @@ function renderPsicologoPacienteDetalhe($pdo) {
             <?php foreach ($diarios as $diario): ?>
             <div class="bg-white p-5 rounded-xl shadow-lg">
                 <h3 class="font-semibold text-gray-800 mb-1">Entrada de <?php echo date('d/m/Y', strtotime($diario['data'])); ?></h3>
-                <p class="text-sm text-gray-500 mb-3">Humor relatado: <span class="font-medium text-indigo-500"><?php echo htmlspecialchars($diario['emocao']); ?></span></p>
-                <p class="text-gray-700"><strong class="text-gray-800">Situação:</strong> <?php echo htmlspecialchars($diario['situacao']); ?></p>
-                <p class="text-gray-700"><strong class="text-gray-800">Pensamento:</strong> "<?php echo htmlspecialchars($diario['pensamento']); ?>"</p>
-                <a href="#" class="text-sm text-purple-600 font-medium mt-2 inline-block">Ver entrada completa</a>
+                <p class="text-sm text-gray-500 mb-3">Emoção relatada: <span class="font-medium text-indigo-500"><?php echo htmlspecialchars($diario['emocao']); ?></span></p>
+                <p class="text-gray-700 line-clamp-2"><strong class="text-gray-800">Situação:</strong> <?php echo htmlspecialchars($diario['situacao']); ?></p>
+                <p class="text-gray-700 line-clamp-2"><strong class="text-gray-800">Pensamento:</strong> "<?php echo htmlspecialchars($diario['pensamento']); ?>"</p>
+                <button onclick='showDiaryModal(<?php echo json_encode($diario); ?>)' class="text-sm text-purple-600 font-medium mt-2 inline-block">Ver entrada completa</button>
             </div>
             <?php endforeach; ?>
         </div>
     </div>
+
+    <!-- Modal do Diário Completo -->
+    <div id="diary-modal" class="fixed inset-0 z-50 bg-black bg-opacity-50 flex-col items-center justify-center p-4 hidden" onclick="hideDiaryModal()">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-lg max-h-full overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="diary-modal-title" class="text-xl font-bold text-gray-800">Entrada do Diário</h2>
+                <button onclick="hideDiaryModal()" class="p-1 text-gray-400 hover:text-gray-600">&times;</button>
+            </div>
+            <div id="diary-modal-content" class="space-y-4 text-gray-700">
+                <!-- O conteúdo será injetado aqui pelo JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showDiaryModal(diaryData) {
+            const modal = document.getElementById('diary-modal');
+            const title = document.getElementById('diary-modal-title');
+            const content = document.getElementById('diary-modal-content');
+
+            const entryDate = new Date(diaryData.data).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            title.textContent = `Entrada de ${entryDate}`;
+
+            content.innerHTML = `
+                <div class="p-3 bg-gray-50 rounded-lg"><p><strong class="text-gray-800">Situação:</strong> ${diaryData.situacao}</p></div>
+                <div class="p-3 bg-gray-50 rounded-lg"><p><strong class="text-gray-800">Pensamento:</strong> ${diaryData.pensamento}</p></div>
+                <div class="p-3 bg-gray-50 rounded-lg"><p><strong class="text-gray-800">Emoção:</strong> ${diaryData.emocao}</p></div>
+                <div class="p-3 bg-gray-50 rounded-lg"><p><strong class="text-gray-800">Resposta Alternativa:</strong> ${diaryData.resposta_alternativa}</p></div>
+                <div class="p-3 bg-gray-50 rounded-lg"><p><strong class="text-gray-800">Reavaliação:</strong> ${diaryData.reavaliacao}</p></div>
+            `;
+
+            modal.style.display = 'flex';
+        }
+
+        function hideDiaryModal() {
+            const modal = document.getElementById('diary-modal');
+            modal.style.display = 'none';
+        }
+    </script>
+
     <?php renderPsicologoNav('pacientes'); ?>
 <?php
 }
