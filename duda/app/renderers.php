@@ -53,18 +53,13 @@ function renderPacienteHome() {
     $tem_psicologo = $stmt_check->fetchColumn();
 
     $success_message = $_GET['success'] ?? null;
-
 ?>
-    <!-- Botão de SOS (Modal) -->
-    <button onclick="toggleModal(true)" class="fixed top-6 right-6 z-20 bg-red-500 text-white rounded-full p-3 shadow-lg hover:bg-red-600">
-        <i data-lucide="siren"></i>
-    </button>
-    <a href="index.php?action=logout" class="fixed top-6 left-6 z-20 bg-gray-200 text-gray-700 rounded-full p-3 shadow-lg hover:bg-gray-300">
-        <i data-lucide="log-out"></i>
-    </a>
-
     <!-- Header "Como você está?" -->
     <div class="p-6 bg-purple-50 rounded-b-3xl shadow-sm">
+        <div class="flex justify-between items-center mb-4">
+            <a href="index.php?action=logout" class="bg-gray-200 text-gray-700 rounded-full p-3 shadow-md hover:bg-gray-300" title="Sair"><i data-lucide="log-out"></i></a>
+            <button onclick="toggleModal(true)" class="bg-red-500 text-white rounded-full p-3 shadow-md hover:bg-red-600" title="SOS"><i data-lucide="siren"></i></button>
+        </div>
         <h1 class="text-3xl font-bold text-gray-800 mb-2">Olá, <?php echo $nome; ?>!</h1>
         <p class="text-lg text-gray-600 mb-6">Como você está se sentindo hoje?</p>
         <div class="flex justify-around bg-white p-3 rounded-lg shadow-sm">
@@ -489,6 +484,7 @@ function renderPacienteNav($activePage) {
 function renderPsicologoHome($pdo) {
     checkAuth('psicologo');
     $psicologo_id = $_SESSION['user_id'];
+    $psicologo_nome = htmlspecialchars($_SESSION['user_nome']);
 
     // Busca pacientes
     $stmt_pac = $pdo->prepare("SELECT u.id, u.nome FROM usuarios u JOIN pacientes p ON u.id = p.id WHERE p.psicologo_id = ?");
@@ -508,10 +504,9 @@ function renderPsicologoHome($pdo) {
 ?>
     <div class="p-6">
         <div class="flex justify-between items-center mb-6">
-            <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
+            <h1 class="text-2xl font-bold text-gray-800">Olá, <?php echo $psicologo_nome; ?>!</h1>
             <a href="index.php?action=logout" class="p-2 rounded-lg hover:bg-gray-100"><i data-lucide="log-out"></i></a>
         </div>
-        <p class="text-gray-600 mb-6">Acompanhe seus pacientes e alertas recentes.</p>
 
         <!-- Lista de Pacientes -->
         <h2 class="text-xl font-semibold text-gray-700 mb-4">Meus Pacientes (<?php echo count($pacientes); ?>)</h2>
